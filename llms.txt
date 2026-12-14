@@ -1,6 +1,6 @@
 # Star Days
 
-> Star Days is a free, simple habit tracker. You put a star on the days you choose, one star per day, on a single calendar. It has no accounts, ads, goals, reminders or habit names. It works as a website and as an app inside ChatGPT.
+> Star Days is a free, simple habit tracker. You put a star on the days you choose, one star per day, on a single calendar. It has no accounts, ads, goals, reminders or habit names. It works as a website and as an app inside ChatGPT and Claude.
 
 ## Use it
 
@@ -16,6 +16,7 @@
 
 ## More
 
+- [Docs: setup and example prompts](https://stardays.app/docs)
 - [Support](https://stardays.app/support)
 - [Privacy policy](https://stardays.app/privacy)
 - [Terms](https://stardays.app/terms)

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to use Star Days in Claude and ChatGPT | Star Days</title>
+<meta name="description" content="Set up Star Days in Claude or ChatGPT, example prompts, what each tool does, and what data it keeps.">
+<link rel="canonical" href="https://stardays.app/docs">
+<style>:root{--bg:#EEF1F6;--card:#fff;--ink:#1B2430;--mute:#5B6676;--line:#DCE2EC;--acc:#3D4FD8;--code:#F3F5F9;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#12161D;--card:#1B212B;--ink:#EEF1F6;--mute:#A6B0C0;--line:#2A3340;--acc:#8C9BFF;--code:#232B36;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+main{max-width:720px;margin:0 auto;padding:28px 18px 56px}
+nav{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:22px;font-size:.95rem}
+a{color:var(--acc)}article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 24px}
+h1{margin:0 0 4px;font-size:1.8rem;letter-spacing:-.02em}h2{margin:30px 0 6px;font-size:1.15rem}h3{margin:20px 0 4px;font-size:1rem}
+.meta{color:var(--mute);margin:0 0 18px;font-size:.9rem}ul,ol{padding-left:20px}li{margin:4px 0}
+code{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.9em;word-break:break-all}
+.ex{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.ex .you{font-weight:600}.ex .does{color:var(--mute);margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:600}</style>
+</head>
+<body>
+<main>
+<nav><a href="/">Star Days</a><a href="/docs">Docs</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/support">Support</a></nav>
+<article>
+<h1>Star Days in Claude and ChatGPT</h1>
+<p class="meta">A simple habit tracker. Put a star on the days you choose and see your month, right in the chat.</p>
+
+<p>Star Days keeps one calendar per person, with at most one star per day. It doesn't store habit names, goals, times, or reminders. Only which days have a star.</p>
+
+<h2>Set it up</h2>
+<h3>Claude</h3>
+<ol>
+<li>Open <strong>Settings</strong>, then <strong>Connectors</strong>.</li>
+<li>Find <strong>Star Days</strong> in the directory, or choose <strong>Add custom connector</strong> and enter <code>https://mcp.stardays.app/mcp</code>.</li>
+<li>Press <strong>Connect</strong>. On the Star Days page, press <strong>Connect</strong> once more. There's no password, name, or email.</li>
+<li>Start a chat and say "Star today."</li>
+</ol>
+<h3>ChatGPT</h3>
+<ol>
+<li>Open <a href="https://chatgpt.com/plugins/plugin_asdk_app_6afa52ef9c3c81919fb84388c0e78141">Star Days in the ChatGPT plugin directory</a>.</li>
+<li>Press <strong>Connect</strong>, then <strong>Connect</strong> on the Star Days page.</li>
+<li>Start a chat and say "Star today."</li>
+</ol>
+<p>If you connect Claude and ChatGPT from the same browser, they share the same calendar.</p>
+
+<h2>Example prompts</h2>
+<div class="ex"><div class="you">"Star today"</div><div class="does">Adds a star to today and says how many stars you have this month.</div></div>
+<div class="ex"><div class="you">"Show my month"</div><div class="does">Shows your calendar in the chat. Tap any day up to today to add or remove its star.</div></div>
+<div class="ex"><div class="you">"I forgot to star yesterday, add it"</div><div class="does">Adds a star to yesterday. You can star any past day, but not future days.</div></div>
+<div class="ex"><div class="you">"Undo today's star"</div><div class="does">Removes the star from today.</div></div>
+<div class="ex"><div class="you">"How many stars did I get in November?"</div><div class="does">Shows November and its star count.</div></div>
+<div class="ex"><div class="you">"Delete all my Star Days data"</div><div class="does">Asks you to confirm, then permanently deletes your calendar and account data.</div></div>
+
+<h2>Tools</h2>
+<table>
+<tr><th>Tool</th><th>What it does</th><th>Changes data</th></tr>
+<tr><td><code>star_calendar_add</code></td><td>Stars a day (today if no date is given).</td><td>Yes</td></tr>
+<tr><td><code>star_calendar_remove</code></td><td>Removes the star from a day.</td><td>Yes</td></tr>
+<tr><td><code>star_calendar_get_month</code></td><td>Returns a month's starred days and shows the interactive calendar.</td><td>No</td></tr>
+<tr><td><code>star_calendar_delete_all</code></td><td>Permanently deletes all of your data. Runs only after you confirm.</td><td>Yes, permanently</td></tr>
+</table>
+
+<h2>Limits</h2>
+<ul>
+<li>One calendar per person. It doesn't track several habits separately.</li>
+<li>No reminders or notifications.</li>
+<li>Stars can go on today or earlier days only.</li>
+<li>The <a href="/">website</a> keeps its own stars in your browser, separate from the chat calendar.</li>
+</ul>
+
+<h2>Your data</h2>
+<p>Star Days stores the dates you star and an anonymous account ID. It also keeps a basic usage log with no names, emails, or locations, and deletes it after 90 days. To remove everything, say "Delete all my Star Days data," then disconnect Star Days in your assistant's settings. Full details are in the <a href="/privacy">privacy policy</a>.</p>
+
+<h2>Help</h2>
+<p>See <a href="/support">Support</a> or email <a href="mailto:support@stardays.app">support@stardays.app</a>.</p>
+</article>
+</main>
+</body>
+</html>
