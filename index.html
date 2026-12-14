@@ -3,16 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Star Days</title>
-<meta name="description" content="Tap a day. Get a star. Free, no account.">
+<title>Star Days: a simple habit tracker calendar</title>
+<meta name="description" content="A free, simple habit tracker: tap a day on the calendar to give it a star. Track a streak, a workout, reading or any daily habit. No account, no ads.">
+<link rel="canonical" href="https://stardays.app/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Star Days">
-<meta property="og:description" content="Tap a day. Get a star. Free, no account.">
+<meta property="og:description" content="A free, simple habit tracker. Tap a day, get a star. No account.">
 <meta property="og:url" content="https://stardays.app/">
 <meta property="og:image" content="https://stardays.app/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Star Days","url":"https://stardays.app/",
+"description":"A free, simple habit tracker: tap a day on the calendar to give it a star. Track a streak, a workout, reading or any daily habit. No account, no ads.",
+"applicationCategory":"LifestyleApplication","operatingSystem":"Any","browserRequirements":"Requires a web browser",
+"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+"author":{"@type":"Person","name":"Dina Soudah"},
+"sameAs":["https://chatgpt.com/plugins/plugin_asdk_app_6afa52ef9c3c81919fb84388c0e78141"]}
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#EEF1F6;--card:#fff;--ink:#1B2430;--mute:#7C8798;--line:#DCE2EC;--star:#F2B01E;--acc:#3D4FD8;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -23,7 +32,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
 main{max-width:460px;margin:0 auto;padding:20px 16px 28px}
 header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
-h1{cursor:pointer;margin:0;font-size:1.75rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+#title{cursor:pointer;margin:0;font-size:1.75rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 .stats{margin:6px 0 0;color:var(--mute);font-size:.95rem}
 .nav{display:flex;gap:6px}
 .nav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:1.3rem;cursor:pointer}
@@ -37,9 +46,17 @@ h1{cursor:pointer;margin:0;font-size:1.75rem;font-weight:800;letter-spacing:-.02
 .cell[aria-pressed="true"] svg{display:block}
 .cell.pop svg{animation:pop .22s ease-out}
 @keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
-.cell:focus-visible,.nav button:focus-visible,h1:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.cell:focus-visible,.nav button:focus-visible,#title:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .go{display:block;width:100%;margin-top:20px;min-height:52px;border:0;border-radius:14px;background:var(--acc);color:var(--on);font:inherit;font-size:1.05rem;font-weight:600;cursor:pointer}
 .go.done{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.gpt{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;text-decoration:none}
+.gpt:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.about{margin-top:36px;padding-top:20px;border-top:1px solid var(--line);line-height:1.5}
+.about h2{font-size:1.15rem;font-weight:800;margin:0 0 8px;letter-spacing:-.01em}
+.about h3{font-size:.98rem;font-weight:600;margin:18px 0 4px}
+.about p{margin:0 0 8px;color:var(--ink)}
+.about .q{color:var(--ink);opacity:.85}
 .links{margin:14px 0 0;font-size:.85rem;color:var(--mute)}.links a{color:inherit}
 .hint{margin:16px 0 0;color:var(--mute);font-size:.9rem;line-height:1.4}
 @media (prefers-reduced-motion:reduce){.cell.pop svg{animation:none}}
@@ -47,9 +64,10 @@ h1{cursor:pointer;margin:0;font-size:1.75rem;font-weight:800;letter-spacing:-.02
 </head>
 <body>
 <main>
+  <h1 class="sr">Star Days: a simple habit tracker calendar</h1>
   <header>
     <div>
-      <h1 id="title" role="button" tabindex="0"></h1>
+      <h2 id="title" role="button" tabindex="0"></h2>
       <p class="stats" id="stats"></p>
     </div>
     <div class="nav">
@@ -60,6 +78,18 @@ h1{cursor:pointer;margin:0;font-size:1.75rem;font-weight:800;letter-spacing:-.02
   <div class="dow" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
   <div class="grid" id="grid"></div>
   <p class="hint" id="hint"></p>
+  <a class="gpt" href="https://chatgpt.com/plugins/plugin_asdk_app_6afa52ef9c3c81919fb84388c0e78141" target="_blank" rel="noopener">&#9733; Use Star Days in ChatGPT</a>
+  <section class="about" aria-labelledby="about-h">
+    <h2 id="about-h">A habit tracker with one feature</h2>
+    <p>Star Days is a free, simple habit tracker. Tap a day on the calendar to give it a star. Tap it again to take the star away. That's the whole app.</p>
+    <p>Use it for any daily habit or streak: a workout, a walk, reading, practicing an instrument, drinking water, or a no-spend day. Watching the stars line up is the motivation.</p>
+    <h3>Do I need an account?</h3>
+    <p class="q">No. There's no sign-up, no ads and no settings. Your stars are saved in this browser on your device. Add the page to your home screen to open it like an app.</p>
+    <h3>Can I use it in ChatGPT?</h3>
+    <p class="q">Yes. Add Star Days in ChatGPT, then just say "star today" or "show my month," and your calendar appears in the chat. The ChatGPT version keeps its own calendar, separate from this page.</p>
+    <h3>Can I track more than one habit?</h3>
+    <p class="q">Not yet. Star Days keeps one calendar with one star per day, so it works best for one goal at a time.</p>
+  </section>
   <p class="links"><a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; <a href="/support">Support</a></p>
 </main>
 <script data-goatcounter="https://stardays.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
@@ -113,6 +143,10 @@ h1{cursor:pointer;margin:0;font-size:1.75rem;font-weight:800;letter-spacing:-.02
   document.getElementById('prev').addEventListener('click',function(){view.m--; if(view.m<0){view.m=11;view.y--;} render();});
   document.getElementById('next').addEventListener('click',function(){view.m++; if(view.m>11){view.m=0;view.y++;} render();});
   try{var seen=localStorage.getItem('stardays.seen'), td=todayKey(); if(seen&&seen!==td) track('return-visit'); localStorage.setItem('stardays.seen',td);}catch(e){}
+  // Anonymous counts: taps on the ChatGPT button, and opens from a home-screen icon (once a day per device).
+  try{var gpt=document.querySelector('.gpt'); if(gpt) gpt.addEventListener('click',function(){track('chatgpt-button');});}catch(e){}
+  try{var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+    if(standalone){var hs=localStorage.getItem('stardays.hs'),t2=todayKey(); if(hs!==t2){track('home-screen-open'); localStorage.setItem('stardays.hs',t2);}}}catch(e){}
   render();
 })();
 </script>

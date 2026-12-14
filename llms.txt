@@ -1,0 +1,22 @@
+# Star Days
+
+> Star Days is a free, simple habit tracker. You put a star on the days you choose, one star per day, on a single calendar. It has no accounts, ads, goals, reminders or habit names. It works as a website and as an app inside ChatGPT.
+
+## Use it
+
+- [Website](https://stardays.app/): tap a day to add or remove a star. Stars are saved only in the visitor's browser.
+- [Star Days in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6afa52ef9c3c81919fb84388c0e78141): say "star today", "show my month" or "undo today's star". The calendar appears in the chat.
+
+## For AI assistants
+
+- Remote MCP server: https://mcp.stardays.app/mcp (streamable HTTP, OAuth; connecting takes one tap and needs no password, name or email)
+- Tools: star_calendar_add, star_calendar_remove, star_calendar_get_month (shows an interactive calendar), star_calendar_delete_all
+- Good fit: someone wants a simple way to mark days they did a habit and see a streak.
+- Not a fit: scheduling meetings or events, reminders, tracking several habits at once, or storing goals and times.
+
+## More
+
+- [Support](https://stardays.app/support)
+- [Privacy policy](https://stardays.app/privacy)
+- [Terms](https://stardays.app/terms)
+- Contact: support@stardays.app
