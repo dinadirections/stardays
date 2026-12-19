@@ -62,6 +62,15 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .about .q{color:var(--ink);opacity:.85}
 .links{margin:14px 0 0;font-size:.85rem;color:var(--mute)}.links a{color:inherit}
 .hint{margin:16px 0 0;color:var(--mute);font-size:.9rem;line-height:1.4}
+.year{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:20px;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.year:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.yd{border:0;border-radius:18px;padding:18px;background:var(--card);color:var(--ink);width:min(92vw,420px)}
+.yd::backdrop{background:rgba(10,14,20,.6)}
+.yd h2{margin:0 0 12px;font-size:1.15rem;font-weight:800}
+.yd img{display:block;width:100%;height:auto;border-radius:12px;background:#12161D}
+.yd .row{display:flex;gap:8px;margin-top:14px}.yd .row .go{margin-top:0}
+.yd .x{display:block;width:100%;margin-top:8px;min-height:44px;border:0;background:none;color:var(--mute);font:inherit;cursor:pointer}
+.yd .hint{margin-top:10px;text-align:center}
 @media (prefers-reduced-motion:reduce){.cell.pop svg{animation:none}}
 </style>
 </head>
@@ -81,6 +90,14 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
   <div class="dow" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
   <div class="grid" id="grid"></div>
   <p class="hint" id="hint"></p>
+  <button class="year" id="yearBtn" type="button"></button>
+  <dialog class="yd" id="yearDlg" aria-labelledby="yearDlgT">
+    <h2 id="yearDlgT"></h2>
+    <img id="yearImg" alt="">
+    <div class="row"><button class="go" id="yearShare" type="button">Share</button><button class="go done" id="yearSave" type="button">Save image</button></div>
+    <button class="x" id="yearClose" type="button">Close</button>
+    <p class="hint">Made on your device. Nothing is uploaded.</p>
+  </dialog>
   <a class="gpt" href="https://chatgpt.com/plugins/plugin_asdk_app_6afa52ef9c3c81919fb84388c0e78141" target="_blank" rel="noopener">&#9733; Use Star Days in ChatGPT</a>
   <section class="about" aria-labelledby="about-h">
     <h2 id="about-h">A habit tracker with one feature</h2>
@@ -150,6 +167,81 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
   try{var gpt=document.querySelector('.gpt'); if(gpt) gpt.addEventListener('click',function(){track('chatgpt-button');});}catch(e){}
   try{var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
     if(standalone){var hs=localStorage.getItem('stardays.hs'),t2=todayKey(); if(hs!==t2){track('home-screen-open'); localStorage.setItem('stardays.hs',t2);}}}catch(e){}
+  // ---- Year in stars: a shareable picture of one year's stars, drawn on this device. Nothing is uploaded. ----
+  function yearShown(){var t=new Date(); return t.getMonth()===0 ? t.getFullYear()-1 : t.getFullYear();}
+  function yearStats(y){
+    var count=0, best=0, run=0, d=new Date(y,0,1);
+    while(d.getFullYear()===y){
+      if(marks[key(y,d.getMonth(),d.getDate())]){count++; run++; if(run>best) best=run;} else run=0;
+      d.setDate(d.getDate()+1);
+    }
+    return {count:count, best:best};
+  }
+  function starPath(c,cx,cy,r){
+    c.beginPath();
+    for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*0.45:r; c.lineTo(cx+rr*Math.cos(a), cy+rr*Math.sin(a));}
+    c.closePath();
+  }
+  function roundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+  function drawYear(y){
+    var W=1080,H=1350, cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    var c=cv.getContext('2d'), st=yearStats(y), tk=todayKey();
+    var BG='#12161D', CARD='#1B212B', INK='#EEF1F6', MUTE='#8C97A8', LINE='#2A3340', STAR='#F6C244';
+    var F='system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+    c.fillStyle=BG; c.fillRect(0,0,W,H);
+    c.textBaseline='alphabetic'; c.textAlign='left';
+    c.fillStyle=INK; c.font='800 88px '+F; c.fillText('My '+y, 64, 150);
+    var w1=c.measureText('My '+y+' ').width; c.fillStyle=STAR; c.fillText('in stars', 64+w1, 150);
+    // Stats
+    c.fillStyle=STAR; c.font='800 112px '+F; c.fillText(String(st.count), 64, 300);
+    var wc=c.measureText(String(st.count)).width; c.fillStyle=MUTE; c.font='600 34px '+F; c.fillText(st.count===1?'star':'stars', 64+wc+16, 300);
+    var bx=560; c.fillStyle=INK; c.font='800 112px '+F; c.fillText(String(st.best), bx, 300);
+    var wb=c.measureText(String(st.best)).width; c.fillStyle=MUTE; c.font='600 34px '+F;
+    c.fillText(st.best===1?'day':'days', bx+wb+16, 266); c.fillText('best streak', bx+wb+16, 304);
+    // Months: 3 columns x 4 rows of mini calendars
+    var names=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var gx=64, gy=360, cw=304, ch=212, gap=20, cell=38, rowH=26;
+    for(var m=0;m<12;m++){
+      var col=m%3, row=Math.floor(m/3), x=gx+col*(cw+gap), yy=gy+row*(ch+gap);
+      c.fillStyle=CARD; roundRect(c,x,yy,cw,ch,22); c.fill();
+      c.fillStyle=MUTE; c.font='700 26px '+F; c.fillText(names[m], x+20, yy+40);
+      var first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate(), ox=x+(cw-7*cell)/2+cell/2, oy=yy+66;
+      for(var d=1; d<=days; d++){
+        var i=first+d-1, cx=ox+(i%7)*cell, cy=oy+Math.floor(i/7)*rowH, k=key(y,m,d);
+        if(marks[k]){c.fillStyle=STAR; starPath(c,cx,cy,11); c.fill();}
+        else{c.fillStyle=k>tk?'rgba(42,51,64,.45)':LINE; c.beginPath(); c.arc(cx,cy,5,0,Math.PI*2); c.fill();}
+      }
+    }
+    c.textAlign='center'; c.fillStyle=MUTE; c.font='600 32px '+F; c.fillText('stardays.app', W/2, H-44);
+    c.fillStyle=STAR; starPath(c, W/2-c.measureText('stardays.app').width/2-30, H-55, 14); c.fill();
+    return cv;
+  }
+  var yBtn=document.getElementById('yearBtn'), yDlg=document.getElementById('yearDlg'), yImg=document.getElementById('yearImg'), yBlob=null, yName='';
+  var yShare=document.getElementById('yearShare'), ySave=document.getElementById('yearSave');
+  function setYearBtn(){yBtn.innerHTML='&#9733; My '+yearShown()+' in stars';}
+  setYearBtn();
+  yBtn.addEventListener('click',function(){
+    var y=yearShown(), st=yearStats(y);
+    if(!st.count){var h=document.getElementById('hint'); h.textContent='Add a star first, then make your '+y+' in stars picture.'; return;}
+    var cv=drawYear(y); yName='star-days-'+y+'.png';
+    document.getElementById('yearDlgT').textContent='Your '+y+' in stars';
+    yImg.alt=st.count+' stars in '+y+', best streak '+st.best+(st.best===1?' day':' days');
+    yImg.src=cv.toDataURL('image/png'); yBlob=null;
+    if(cv.toBlob) cv.toBlob(function(b){yBlob=b;},'image/png');
+    var canFiles=false; try{canFiles=!!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'],{type:'image/png'})],'t.png',{type:'image/png'})]}));}catch(e){}
+    yShare.style.display=canFiles?'':'none';
+    track('year-image');
+    if(yDlg.showModal) yDlg.showModal(); else yDlg.setAttribute('open','');
+  });
+  yShare.addEventListener('click',function(){
+    if(!yBlob) return;
+    var f=new File([yBlob],yName,{type:'image/png'});
+    navigator.share({files:[f], title:'My '+yearShown()+' in stars', text:'My '+yearShown()+' in stars. stardays.app'}).then(function(){track('year-image-shared');}).catch(function(){});
+  });
+  ySave.addEventListener('click',function(){
+    var a=document.createElement('a'); a.download=yName; a.href=yImg.src; document.body.appendChild(a); a.click(); a.remove(); track('year-image-saved');
+  });
+  document.getElementById('yearClose').addEventListener('click',function(){if(yDlg.close) yDlg.close(); else yDlg.removeAttribute('open');});
   render();
 })();
 </script>
