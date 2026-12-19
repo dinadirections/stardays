@@ -74,6 +74,7 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .keep{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:.9rem;line-height:1.4}
 .keep[hidden]{display:none}
 .keep p{margin:0;flex:1}
+.keep .shr{width:1.15em;height:1.15em;vertical-align:-.2em;color:var(--acc);margin:0 1px}
 .keep button{border:0;background:none;color:var(--acc);font:inherit;font-weight:600;padding:2px 4px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.cell.pop svg{animation:none}}
 </style>
@@ -187,9 +188,10 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
     var el=document.getElementById('keepTip'); if(!el) return;
     var off=true; try{off=!SAFARI||!canSave||!Object.keys(marks).length||localStorage.getItem('stardays.keepok')==='1';}catch(e){}
     if(off){el.hidden=true; carryHash(false); return;}
-    document.getElementById('keepTxt').textContent=SAFARI==='ios'
-      ? 'Safari can erase your stars if you don\u2019t visit for a week. To keep them, tap Share, then Add to Home Screen, and open Star Days from there.'
-      : 'Safari can erase your stars if you don\u2019t visit for a week. To keep them, choose File, then Add to Dock, and open Star Days from there.';
+    var SHARE='<svg class="shr" viewBox="0 0 24 24" role="img" aria-label="Share"><path d="M12 3v12M8 7l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    document.getElementById('keepTxt').innerHTML=SAFARI==='ios'
+      ? 'Safari can erase your stars if you don\u2019t visit for a week. To keep them, tap '+SHARE+' then <b>Add to Home Screen</b>, and open Star Days from there.'
+      : 'Safari can erase your stars if you don\u2019t visit for a week. To keep them, choose <b>File</b>, then <b>Add to Dock</b>, and open Star Days from there.';
     el.hidden=false; carryHash(true);
   }
   // The Home Screen/Dock copy has its own storage, separate from Safari. While the tip shows, the page address carries
