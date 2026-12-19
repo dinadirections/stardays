@@ -71,6 +71,10 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .yd .row{display:flex;gap:8px;margin-top:14px}.yd .row .go{margin-top:0}
 .yd .x{display:block;width:100%;margin-top:8px;min-height:44px;border:0;background:none;color:var(--mute);font:inherit;cursor:pointer}
 .yd .hint{margin-top:10px;text-align:center}
+.keep{display:flex;gap:10px;align-items:flex-start;margin:14px 0 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:.9rem;line-height:1.4}
+.keep[hidden]{display:none}
+.keep p{margin:0;flex:1}
+.keep button{border:0;background:none;color:var(--acc);font:inherit;font-weight:600;padding:2px 4px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.cell.pop svg{animation:none}}
 </style>
 </head>
@@ -90,6 +94,7 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
   <div class="dow" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
   <div class="grid" id="grid"></div>
   <p class="hint" id="hint"></p>
+  <div class="keep" id="keepTip" role="note" hidden><p id="keepTxt"></p><button type="button" id="keepOk">Got it</button></div>
   <button class="year" id="yearBtn" type="button"></button>
   <dialog class="yd" id="yearDlg" aria-labelledby="yearDlgT">
     <h2 id="yearDlgT"></h2>
@@ -152,6 +157,7 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
     if(!canSave) hint.textContent='This browser can\u2019t save your stars, so they will reset when you close the page.';
     else if(!Object.keys(marks).length) hint.textContent='Tap any day to add a star. Tap again to remove it. Your stars stay on this device, no account needed. Anonymous visit counts only.';
     else hint.textContent='Your stars stay on this device, no account needed. Anonymous visit counts only.';
+    keepTip();
   }
   document.getElementById('grid').addEventListener('click',function(e){
     var b=e.target.closest('.cell[data-k]'); if(!b) return;
@@ -167,6 +173,46 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
   try{var gpt=document.querySelector('.gpt'); if(gpt) gpt.addEventListener('click',function(){track('chatgpt-button');});}catch(e){}
   try{var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
     if(standalone){var hs=localStorage.getItem('stardays.hs'),t2=todayKey(); if(hs!==t2){track('home-screen-open'); localStorage.setItem('stardays.hs',t2);}}}catch(e){}
+  // ---- Keep stars safe: Safari erases a site's saved data after 7 days of Safari use without a visit.
+  // Home Screen (iPhone/iPad) and Dock (Mac) web apps are exempt, so suggest that. Also ask the browser to keep the data.
+  var SAFARI=(function(){try{
+    var ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+    if(standalone) return '';
+    if(ios) return /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|FBAN|FBAV|Instagram|LinkedInApp/.test(ua)?'':'ios';
+    if(/Macintosh/.test(ua)&&/Safari\//.test(ua)&&!/Chrome|Chromium|Edg\/|Firefox|OPR\//.test(ua)) return 'mac';
+    return '';
+  }catch(e){return '';}})();
+  function keepTip(){
+    var el=document.getElementById('keepTip'); if(!el) return;
+    var off=true; try{off=!SAFARI||!canSave||!Object.keys(marks).length||localStorage.getItem('stardays.keepok')==='1';}catch(e){}
+    if(off){el.hidden=true; carryHash(false); return;}
+    document.getElementById('keepTxt').textContent=SAFARI==='ios'
+      ? 'Safari can erase your stars if you don\u2019t visit for a week. To keep them, tap Share, then Add to Home Screen, and open Star Days from there.'
+      : 'Safari can erase your stars if you don\u2019t visit for a week. To keep them, choose File, then Add to Dock, and open Star Days from there.';
+    el.hidden=false; carryHash(true);
+  }
+  // The Home Screen/Dock copy has its own storage, separate from Safari. While the tip shows, the page address carries
+  // the starred days (after #, never sent to any server), so the new icon opens with the same stars.
+  var EPOCH=Date.UTC(2020,0,1);
+  function packMarks(){var a=[]; for(var k in marks){var p=k.split('-'); a.push(((Date.UTC(+p[0],p[1]-1,+p[2])-EPOCH)/864e5).toString(36));} return a.join('.');}
+  function carryHash(on){try{
+    var h=on&&Object.keys(marks).length?'#s='+packMarks():'';
+    if(location.hash!==h&&(h||/^#s=/.test(location.hash))) history.replaceState(null,'',location.pathname+location.search+h);
+  }catch(e){}}
+  (function importHash(){try{
+    var m=/^#s=([0-9a-z.]*)$/.exec(location.hash); if(!m) return;
+    var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+    if(!standalone) return;
+    var tk=todayKey(), added=false;
+    m[1].split('.').forEach(function(x){if(!x) return; var d=new Date(EPOCH+parseInt(x,36)*864e5), k=key(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()); if(k<=tk&&!marks[k]){marks[k]=1; added=true;}});
+    if(added) save();
+    history.replaceState(null,'',location.pathname+location.search);
+  }catch(e){}})();
+  try{document.getElementById('keepOk').addEventListener('click',function(){try{localStorage.setItem('stardays.keepok','1');}catch(e){} document.getElementById('keepTip').hidden=true; carryHash(false);});}catch(e){}
+  function askPersist(){try{if(!/Firefox/.test(navigator.userAgent)&&navigator.storage&&navigator.storage.persist){navigator.storage.persisted().then(function(p){if(!p) navigator.storage.persist();}).catch(function(){});}}catch(e){}}
+  if(Object.keys(marks).length) askPersist();
+  document.getElementById('grid').addEventListener('click',askPersist);
   // ---- Year in stars: a shareable picture of one year's stars, drawn on this device. Nothing is uploaded. ----
   function yearShown(){var t=new Date(); return t.getMonth()===0 ? t.getFullYear()-1 : t.getFullYear();}
   function yearStats(y){
